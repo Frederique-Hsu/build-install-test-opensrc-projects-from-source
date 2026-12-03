@@ -1,0 +1,66 @@
+{
+    "version": 9,
+    "cmakeMinimumRequired": {
+        "major": 4,
+        "minor": 0,
+        "patch": 0
+    },
+
+    "configurePresets": [
+        {
+            "name": "configure-debug-linux",
+            "description": "CMake configure in debug mode on Linux platform",
+            "binaryDir": "${sourceDir}/build",
+            "generator": "Unix Makefiles",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "CMAKE_INSTALL_PREFIX": "${sourceDir}/install"
+            }
+        },
+        {
+            "name": "configure-release-linux",
+            "description": "CMake configure in release on Linux platform",
+            "binaryDir": "${sourceDir}/build",
+            "generator": "Unix Makefiles",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_INSTALL_PREFIX": "${sourceDir}/install"
+            }
+        }
+    ],
+
+    "buildPresets": [
+        {
+            "name": "build-debug-linux",
+            "description": "CMake build in debug mode on Linux platform",
+            "configurePreset": "configure-debug-linux",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemname}",
+                "rhs": "Linux"
+            },
+            "jobs": 1
+        },
+        {
+            "name": "build-release-linux",
+            "description": "CMake build in release mode on Linux platform",
+            "configurePreset": "configure-release-linux",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemname}",
+                "rhs": "Linux"
+            },
+            "jobs": 10
+        }
+    ]
+}
