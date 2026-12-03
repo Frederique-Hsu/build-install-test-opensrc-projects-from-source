@@ -1,0 +1,24 @@
+# The following file extensions and directories will be ignored by git-tracking system:
+
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.lib
+*.a
+
+
+build/
+.vs/
+.vscode/
+out/
+install/
+
+
+
+
+
+
+
+
