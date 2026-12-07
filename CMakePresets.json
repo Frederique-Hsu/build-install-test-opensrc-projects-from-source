@@ -46,7 +46,7 @@
             "configurePreset": "configure-debug-linux",
             "condition": {
                 "type": "equals",
-                "lhs": "${hostSystemname}",
+                "lhs": "${hostSystemName}",
                 "rhs": "Linux"
             },
             "jobs": 1
@@ -57,7 +57,7 @@
             "configurePreset": "configure-release-linux",
             "condition": {
                 "type": "equals",
-                "lhs": "${hostSystemname}",
+                "lhs": "${hostSystemName}",
                 "rhs": "Linux"
             },
             "jobs": 10
