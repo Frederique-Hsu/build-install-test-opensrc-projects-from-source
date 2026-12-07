@@ -142,7 +142,108 @@ function(get_src_repo_checkout_branch
          git_repo_name)
 
     message(STATUS "")
-    
+
+        #=======================================================================
+        if (NOT EXISTS ${src_dir}/.git)
+            message(STATUS "Git shallowly clone the ${git_repo_name} repository...")
+            execute_process(
+                COMMAND     ${GIT_EXECUTABLE} clone --depth=${git_depth} --branch=${git_branch}
+                            ${git_repo_url} ${src_dir}
+                RESULT_VARIABLE     git_clone_result
+            )
+            if (NOT git_clone_result EQUAL 0)
+                message(FATAL_ERROR "Failed to git clone the ${git_repo_name} repository!")
+            endif()
+
+            message(STATUS "and checkout ${git_branch} branch from ${git_repo_name} repository...")
+            execute_process(
+                COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} checkout ${git_branch}
+                OUTPUT_VARIABLE     git_checkout_result
+            )
+            execute_process(
+                COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} submodule status
+                OUTPUT_VARIABLE     submodule_list_result
+            )
+            message(STATUS "${git_repo_name} repository's submodule list = ")
+            message(STATUS "${submodule_list_result}")
+
+            if (NOT submodule_list_result STREQUAL "")
+                execute_process(
+                    COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} submodule update --init --recursive
+                                --depth=${git_depth}
+                    RESULT_VARIABLE     git_submodule_update_result
+                )
+            endif()
+            message(STATUS "Git clone ${git_repo_name} repository, checkout ${git_branch} branch DONE!")
+
+        #=======================================================================
+        else()
+            message(STATUS "Checkout ${git_branch} branch from ${git_repo_name} repository...")
+            execute_process(
+                COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} rev-parse --abbrev-ref HEAD
+                OUTPUT_VARIABLE     current_branch
+                OUTPUT_STRIP_TRAILING_WHITESPACE
+            )
+            message(STATUS "current branch of ${git_repo_name} repository is: ${current_branch}")
+
+            if (NOT ${current_branch} STREQUAL ${git_branch})
+                message(STATUS "Switching ${git_repo_name} repository to ${git_branch} branch")
+                check_remote_branch_existed(${src_dir} ${git_branch})
+
+                if (REMOTE_BRANCH_EXISTED STREQUAL TRUE)
+                    message(STATUS "remote branch ${git_branch} existed.")
+
+                    execute_process(
+                        COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} fetch --depth=${git_depth}
+                                    origin ${git_branch}:${git_branch}
+                        RESULT_VARIABLE     git_fetch_result
+                    )
+                    
+                    if (git_fetch_result EQUAL 0)
+                        execute_process(
+                            COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} checkout ${git_branch}
+                            RESULT_VARIABLE     git_checkout_branch_result
+                        )
+                        execute_process(
+                            COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} submodule update --init
+                                        --recursive --depth=${git_depth}
+                            RESULT_VARIABLE     git_submodule_result
+                        )
+                        check_git_submodules_update_status(${src_dir})
+                        if (CHECK_SUBMODULES_RESULT STREUAL TRUE)
+                            message(STATUS "${git_repo_name} repository had succeeded in updating submodules.")
+                        else()
+                            message(FATAL_ERROR "${git_repo_name} repository failed to update submodules.")
+                        endif()
+                    endif()
+
+                elseif(REMOTE_BRANCH_EXISTED STREQUAL FALSE)
+                    message(FATAL_ERROR "${git_repo_name} repository has no remote branch ${git_branch}")
+                endif()
+                message(STATUS "Switching ${git_branch} repository to ${git_branch} branch DONE!")
+                
+            else()  
+                message(STATUS "Git pull ${git_branch} branch of ${git_repo_name} repository, and update submodules.")
+                execute_process(
+                    COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} pull origin ${git_branch}
+                    RESULT_VARIABLE     git_pull_result
+                )
+                execute_process(
+                    COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} submodule update --init --recursive 
+                                --depth=${git_depth}
+                    RESULT_VARIABLE     git_submodule_update_result
+                )
+
+                check_git_submodule_update_status(${src_dir})
+                if (CHECK_SUBMODULES_RESULT STREQUAL TRUE)
+                    message(STATUS "${git_repo_name} repository has succeeded in updating submodules.")
+                elseif(CHECK_SUBMODULES_RESULT STREQUAL FALSE)
+                    message(FATAL_ERROR "${git_repo_name} repository failed to update submodules.")
+                endif()
+            endif()
+            message(STATUS "Checkout ${git_branch} branch from ${git_repo_name} repository DONE!")
+        endif()
+
     message(STATUS "")
 
 endfunction()
