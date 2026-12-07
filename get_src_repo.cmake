@@ -258,7 +258,150 @@ function(get_src_repo_checkout_tag
          git_repo_name)
 
     message(STATUS "")
+    #===========================================================================
+    if (NOT EXISTS ${src_dir}/.git)
+        message(STATUS "Git shallowly clone the ${git_repo_name} repository...")
 
+        execute_process(
+            COMMAND     ${GIT_EXECUTABLE} clone --depth=${git_depth} ${git_repo_url} ${src_dir}
+            RESULT_VARIABLE     git_clone_result
+        )
+        if (NOT git_clone_result EQUAL 0)
+            message(FATAL_ERROR "Failed to git clone the ${git_repo_name} repository")
+        endif()
+
+        execute_process(
+            COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} fetch --no-tags origin tag ${git_tag}
+            RESULT_VARIABLE     git_fetch_tag_result
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        execute_process(
+            COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} switch -c ${git_tag} ${git_tag}
+            RESULT_VARIABLE     git_switch_result
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        if (NOT git_switch_result EQUAL 0)
+            message(FATAL_ERROR "Failed to switch to ${git_tag} branch")
+        else()
+            message(STATUS "Passed to switch to ${git_tag} branch")
+        endif()
+
+        execute_process(
+            COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} checkout ${git_tag}
+            RESULT_VARIABLE     git_checkout_tag_result
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+        execute_process(
+            COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} submodule status
+            OUTPUT_VARIABLE     git_submodule_list
+        )
+        if (NOT ${git_submodule_list} STREQUAL "")
+            message(STATUS "git_submodule_list = ")
+            message(STATUS "${git_submodule_list}")
+
+            execute_process(
+                COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} submodule update --init --recursive 
+                            --depth=${git_depth}
+                RESULT_VARIABLE     git_submodule_result
+            )
+            if (NOT git_submodule_result EQUAL 0)
+                message(FATAL_ERROR "Failed to retrieve submodules of ${git_repo_name} repository.")
+            endif()
+            message(STATUS "Passed to retrieve submodules of ${git_repo_name} repository.")
+        endif()
+        message(STATUS "Git clone ${git_repo_name} repository, checkout ${git_tag} tag, update submodules DONE!")
+
+    #===========================================================================
+    else()
+        message(STATUS "Checkout ${git_tag} tag from ${git_repo_name} repository...")
+        check_user_specified_tag_existed(${src_dir} ${git_tag})
+
+        if (USER_SPECIFIED_TAG_EXISTED STREQUAL TRUE)
+            message(STATUS "Local tag ${git_tag} already existed")
+
+            check_user_specified_branch_existed(${src_dir} ${git_tag})
+            if (USER_SPECIFIED_BRANCH_EXISTED STREQUAL TRUE)
+                message(STATUS "Local branch ${git_tag} already existed")
+                
+                execute_process(
+                    COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} checkout ${git_tag}
+                    RESULT_VARIABLE     git_checkout_tag_to_branch_result
+                )
+                if (NOT git_checkout_tag_to_branch_result EQUAL 0)
+                    message(FATAL_ERROR "Failed to checkout to ${git_tag} tag branch")
+                else()
+                    message(STATUS "Passed to checkout to ${git_tag} tag branch")
+                endif()
+            elseif(USER_SPECIFIED_BRANCH_EXISTED STREQUAL FALSE)
+                message(STATUS "Local branch ${git_tag} does not yet exist")
+
+                execute_process(
+                    COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} switch -c ${git_tag} ${git_tag}
+                    RESULT_VARIABLE     git_switch_tag_to_branch_result
+                )
+                if (NOT git_switch_tag_to_branch_result EQUAL 0)
+                    message(FATAL_ERROR "Failed to checkout the ${git_tag} tag branch")
+                else()
+                    message(STATUS "Passed to checkout the ${git_tag} tag branch")
+                endif()  
+            endif()
+
+            execute_process(
+                COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} submodule update --init 
+                            --recursive --depth=${git_depth}
+                RESULT_VARIABLE     git_submodule_update_status_result
+            )
+            if (git_submodule_update_status_result EQUAL 0)
+                message(STATUS "Update ${git_repo_name} repository's submodules PASSED!")
+            else()
+                message(FATAL_ERROR "Update ${git_repo_name} repository's submodules FAILED!")
+            endif()
+
+        elseif(USER_SPECIFIED_TAG_EXISTED STREQUAL FALSE)
+            message(STATUS "Local tag ${git_tag} does not yet existed")
+
+            check_remote_tag_existed(${src_dir} ${git_tag})
+            if (REMOTE_TAG_EXISTED STREQUAL TRUE)
+                message(STATUS "remote tag ${git_tag} existed")
+                
+                execute_process(
+                    COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} fetch --depth=${git_depth} 
+                                --no-tags origin tag ${git_tag}
+                    RESULT_VARIABLE     git_fetch_tag_result
+                )
+                if (NOT git_fetch_tag_result EQUAL 0)
+                    message(FATAL_ERROR "Fetch remote tag ${git_tag} FAILED")
+                else()
+                    message(STATUS "Fetch remote tag ${git_tag} PASSED!")
+                endif()
+
+                execute_process(
+                    COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} switch -c ${git_tag} ${git_tag}
+                    RESULT_VARIABLE     git_switch_tag_to_branch_result
+                )
+                if (git_switch_tag_to_branch_result EQUAL 0)
+                    message(STATUS "Switch to ${git_tag} branch PASSED!")
+                else()
+                    message(FATAL_ERROR "Switch to ${git_tag} branch FAILED!")
+                endif()
+
+                execute_process(
+                    COMMAND     ${GIT_EXECUTABLE} -C ${src_dir} submodule update --init 
+                                --recursive --depth=${git_depth}
+                    RESULT_VARIABLE     git_submodule_update_status_result
+                )
+                if (git_submodule_update_status_result EQUAL 0)
+                    message(STATUS "Update ${git_repo_name} repository's submodules PASSED!")
+                else()
+                    message(FATAL_ERROR "Update ${git_repo_name} repository's submodules FAILED!")
+                endif()
+
+            elseif(REMOTE_TAG_EXISTED STREQUAL FALSE)
+                message(FATAL_ERROR "Remote tag ${git_tag} does not yet existed, change a valid tag and try again.")
+            endif()
+        endif()
+        message(STATUS "Checkout ${git_tag} tag DONE!")
+    endif()
     message(STATUS "")
 
 endfunction()
