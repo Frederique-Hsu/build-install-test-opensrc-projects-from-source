@@ -41,3 +41,4 @@ endif()
 
 
 add_subdirectory(build-test-install-ninja-from-source)
+add_subdirectory(build-test-install-cmake-from-source)
