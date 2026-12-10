@@ -38,3 +38,6 @@ if (OFF)
 else()
     add_subdirectory(Build-LLVM-Clang-from-source)
 endif()
+
+
+add_subdirectory(build-test-install-ninja-from-source)
