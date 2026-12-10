@@ -8,7 +8,7 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(THIRD_PARTY_LIBS_DIR	$ENV{HOME}/opensrc_repos)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-
+    set(THIRD_PARTY_LIBS_DIR    /Volumes/ORICO/opensrc_repos)
 endif()
 
 
