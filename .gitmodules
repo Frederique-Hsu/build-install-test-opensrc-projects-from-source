@@ -1,0 +1,3 @@
+[submodule "build-test-install-cmake-from-source"]
+	path = build-test-install-cmake-from-source
+	url = project-repositories@vs-ssh.visualstudio.com:v3/project-repositories/build-test-install-cmake-from-source/build-test-install-cmake-from-source

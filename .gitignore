@@ -15,8 +15,8 @@ build/
 out/
 install/
 
-*/build
-*/**/build
+*/build/
+*/**/build/
 
 
 
