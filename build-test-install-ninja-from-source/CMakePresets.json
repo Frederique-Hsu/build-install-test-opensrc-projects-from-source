@@ -1,0 +1,112 @@
+{
+  "version": 9,
+  "cmakeMinimumRequired": {
+    "major": 4,
+    "minor": 0,
+    "patch": 0
+  },
+
+  "configurePresets": [
+    {
+      "name": "Configure-MinSizeRel-Windows",
+      "description": "CMake configure in MinSizeRel mode on Windows platform",
+      "binaryDir": "${sourceDir}/build",
+      "generator": "Visual Studio 18 2026",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/install"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      }
+    },
+    {
+      "name": "Configure-MinSizeRel-Linux",
+      "description": "CMake configure in MinSizeRel mode on Linux platform",
+      "binaryDir": "${sourceDir}/build",
+      "generator": "Unix Makefiles",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/install"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      }
+    },
+    {
+      "name": "Configure-MinSizeRel-MacOS",
+      "description": "CMake configure in MinSizeRel mode on Apple macOS platform",
+      "binaryDir": "${sourceDir}/build",
+      "generator": "Xcode",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "MinSizeRel",
+        "CMAKE_INSTALL_PREFIX": "${sourceDir}/install"
+      },
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      }
+    }
+  ],
+
+  "buildPresets": [
+    {
+      "name": "Build-MinSizeRel-Windows",
+      "description": "CMake build in MinSizeRel mode on Windows platform",
+      "configurePreset": "Configure-MinSizeRel-Windows",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "jobs": 1,
+      "verbose": true
+    },
+    {
+      "name": "Build-MinSizeRel-Linux",
+      "description": "CMake build in MinSizeRel mode on Linux platform",
+      "configurePreset": "Configure-MinSizeRel-Linux",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "jobs": 1,
+      "verbose": true
+    },
+    {
+      "name": "Build-MinSizeRel-MacOS",
+      "description": "CMake build in MinSizeRel mode on Apple macOS platform",
+      "configurePreset": "Configure-MinSizeRel-MacOS",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Darwin"
+      },
+      "jobs": 1,
+      "verbose": true
+    }
+  ],
+
+  "testPresets": [
+    {
+      "name": "Test-MinSizeRel-Windows",
+      "description": "CMake test in MinSizeRel mode on Windows platform",
+      "configurePreset": "Configure-MinSizeRel-Windows",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Windows"
+      },
+      "execution": {
+        "stopOnFailure": false,
+        "jobs": 5
+      }
+    }
+  ]
+}
