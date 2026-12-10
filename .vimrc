@@ -11,7 +11,6 @@ set number
 
 " 统一字符编码
 set encoding=utf-8
-let &termencoding=&encoding
 set termencoding=utf-8
 set fileencodings=utf-8,gbk,gb2312,gb18030,latin-1
 
