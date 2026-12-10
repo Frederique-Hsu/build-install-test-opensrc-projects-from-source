@@ -1,0 +1,40 @@
+{
+    "version": 9,
+    "cmakeMinimumRequired": {
+        "major": 4,
+        "minor": 0,
+        "patch": 0
+    },
+
+    "configurePresets": [
+        {
+            "name": "configure-release-linux",
+            "description": "CMake configure in release mode on Linux platform",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "CMAKE_INSTALL_PREFIX": "${sourceDir}/install"
+            },
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            }
+        }
+    ],
+
+    "buildPresets": [
+        {
+            "name": "build-release-linux",
+            "description": "CMake build in release mode on Linux platform",
+            "configurePreset": "configure-release-linux",
+            "condition": {
+                "type": "equals",
+                "lhs": "${hostSystemName}",
+                "rhs": "Linux"
+            },
+            "jobs": 10
+        }
+    ]
+}
