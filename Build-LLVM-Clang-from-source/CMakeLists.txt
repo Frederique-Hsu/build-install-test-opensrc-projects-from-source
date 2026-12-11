@@ -21,10 +21,10 @@ set(LLVM_GIT_REPO_NAME  LLVM)
 set(LLVM_GIT_REPO_URL   https://github.com/llvm/llvm-project.git)
 
 include(${CMAKE_CURRENT_LIST_DIR}/get_src_repo.cmake)
-if (OFF)
-    set(LLVM_GIT_BRANCH     main)
+if (ON)
+    # set(LLVM_GIT_BRANCH     main)
     # set(LLVM_GIT_BRANCH     release/22.x)
-    # set(LLVM_GIT_BRANCH     release/23.x)
+    set(LLVM_GIT_BRANCH     release/23.x)
     get_src_repo_checkout_branch(${LLVM_SOURCE_DIR}     ${LLVM_GIT_BRANCH}  100
                                  ${LLVM_GIT_REPO_URL}   ${LLVM_GIT_REPO_NAME})
 else()
