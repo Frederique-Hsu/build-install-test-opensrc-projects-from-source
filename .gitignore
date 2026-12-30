@@ -18,6 +18,8 @@ install/
 */build/
 */**/build/
 
+cmake-src
+
 
 
 
